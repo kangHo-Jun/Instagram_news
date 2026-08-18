@@ -3,7 +3,7 @@ import {runRender} from './cli';
 
 const rows = () => Array.from({length: 9}, (_, index) => [`제품 ${index + 1}`, `${index + 1}00`]);
 
-it('renames the temporary output only after media validation', async () => {
+it('publishes the temporary output only after media validation', async () => {
   const events: string[] = [];
 
   const result = await runRender({
@@ -17,8 +17,8 @@ it('renames the temporary output only after media validation', async () => {
       events.push(`render:${path}`);
     },
     probe: async () => ({video: {codec: 'h264', width: 1080, height: 1350, fps: 30}, audioCount: 0, duration: 9}),
-    rename: async (from, to) => {
-      events.push(`rename:${from}:${to}`);
+    publish: async (from, to) => {
+      events.push(`publish:${from}:${to}`);
     },
     remove: vi.fn(async () => undefined),
   });
@@ -27,7 +27,7 @@ it('renames the temporary output only after media validation', async () => {
   expect(events).toEqual([
     'mkdir:output',
     expect.stringContaining('render:output/.price-card-2026-08-18-'),
-    expect.stringContaining('rename:output/.price-card-2026-08-18-'),
+    expect.stringContaining('publish:output/.price-card-2026-08-18-'),
   ]);
   expect(events[1]).toContain('.tmp.mp4');
   expect(events[2]).toContain(':output/price-card-2026-08-18.mp4');
@@ -48,10 +48,45 @@ it('preserves the rendering error while best-effort removing only its temporary 
       throw renderFailure;
     },
     probe: async () => ({video: {codec: 'h264', width: 1080, height: 1350, fps: 30}, audioCount: 0, duration: 9}),
-    rename: async () => undefined,
+    publish: async () => undefined,
     remove,
   })).rejects.toBe(renderFailure);
 
   expect(remove).toHaveBeenCalledWith(expect.stringMatching(/^output\/\.price-card-2026-08-18-\d+\.tmp\.mp4$/));
   expect(remove).not.toHaveBeenCalledWith('output/price-card-2026-08-18.mp4');
+});
+
+it('keeps a concurrently created final output when publishing the temporary render fails', async () => {
+  const finalPath = 'output/price-card-2026-08-18.mp4';
+  const files = new Map<string, string>();
+  const destinationExists = new Error('destination already exists');
+  const publish = vi.fn(async (temporaryPath: string, targetPath: string) => {
+    if (files.has(targetPath)) throw destinationExists;
+    files.set(targetPath, files.get(temporaryPath) ?? '');
+    files.delete(temporaryPath);
+  });
+  const remove = vi.fn(async (path: string) => {
+    files.delete(path);
+  });
+
+  await expect(runRender({
+    now: () => new Date('2026-08-17T15:30:00Z'),
+    fetchRows: async () => rows(),
+    exists: () => false,
+    makeOutputDirectory: async () => undefined,
+    render: async (_props, temporaryPath) => {
+      files.set(temporaryPath, 'our render');
+      files.set(finalPath, 'concurrent render');
+    },
+    probe: async () => ({video: {codec: 'h264', width: 1080, height: 1350, fps: 30}, audioCount: 0, duration: 9}),
+    publish,
+    remove,
+  })).rejects.toBe(destinationExists);
+
+  expect(publish).toHaveBeenCalledWith(
+    expect.stringMatching(/^output\/\.price-card-2026-08-18-\d+\.tmp\.mp4$/),
+    finalPath,
+  );
+  expect(remove).toHaveBeenCalledWith(expect.stringMatching(/^output\/\.price-card-2026-08-18-\d+\.tmp\.mp4$/));
+  expect(files).toEqual(new Map([[finalPath, 'concurrent render']]));
 });

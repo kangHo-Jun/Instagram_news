@@ -2,7 +2,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import {execFile} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {mkdir, rename, rm} from 'node:fs/promises';
+import {link, mkdir, rm, unlink} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 import {fetchSheetRows} from '../data/sheet-data';
@@ -21,7 +21,7 @@ type RenderDependencies = Readonly<{
   makeOutputDirectory: () => Promise<void>;
   render: (props: PriceBoardProps, outputPath: string) => Promise<void>;
   probe: (path: string) => Promise<MediaInfo>;
-  rename: (from: string, to: string) => Promise<void>;
+  publish: (temporaryPath: string, finalPath: string) => Promise<void>;
   remove: (path: string) => Promise<void>;
 }>;
 
@@ -37,7 +37,7 @@ export const runRender = async (dependencies: RenderDependencies): Promise<strin
     await dependencies.render({items: snapshot.items, displayDate: dates.displayDate}, paths.temporary);
     const media = await dependencies.probe(paths.temporary);
     assertMediaContract(media);
-    await dependencies.rename(paths.temporary, paths.final);
+    await dependencies.publish(paths.temporary, paths.final);
     return paths.final;
   } catch (error) {
     await dependencies.remove(paths.temporary).catch(() => undefined);
@@ -80,7 +80,10 @@ const productionDependencies: RenderDependencies = {
   },
   render: renderPriceBoard,
   probe: probeMedia,
-  rename,
+  publish: async (temporaryPath, finalPath) => {
+    await link(temporaryPath, finalPath);
+    await unlink(temporaryPath);
+  },
   remove: async (path) => rm(path, {force: true}),
 };
 
