@@ -1,0 +1,31 @@
+import {describe, expect, it} from 'vitest';
+import {formatWon, parsePriceSnapshot} from './price-snapshot';
+
+const validRows = Array.from({length: 9}, (_, index) => [`제품 ${index + 1}`, `${(index + 1) * 100}`]);
+
+describe('parsePriceSnapshot', () => {
+  it('preserves nine rows and normalizes comma prices', () => {
+    const rows = validRows.map((row) => [...row]);
+    rows[0]![1] = '100,000';
+    const result = parsePriceSnapshot(rows);
+    expect(result.items).toHaveLength(9);
+    expect(result.items[0]).toEqual({name: '제품 1', price: 100000});
+  });
+
+  it.each([
+    ['blank name', [[' ', '100'], ...validRows.slice(1)]],
+    ['zero', [['제품 1', '0'], ...validRows.slice(1)]],
+    ['negative', [['제품 1', '-1'], ...validRows.slice(1)]],
+    ['decimal', [['제품 1', '1.5'], ...validRows.slice(1)]],
+    ['currency text', [['제품 1', '100원'], ...validRows.slice(1)]],
+    ['too few', validRows.slice(0, 8)],
+    ['extra row', [...validRows, ['제품 10', '1000']]],
+    ['duplicate', [['제품 2', '100'], ...validRows.slice(1)]],
+  ])('rejects %s', (_label, rows) => {
+    expect(() => parsePriceSnapshot(rows)).toThrow();
+  });
+});
+
+it('formats won without changing the value', () => {
+  expect(formatWon(100000)).toBe('100,000원');
+});
