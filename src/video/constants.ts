@@ -16,6 +16,12 @@ const BOARD_CONTENT_WIDTH = VIDEO.width - 2 * (BOARD_LAYOUT.outerPadding + BOARD
 export const PRICE_ROW_LAYOUT = {
   gridTemplateColumns: '66% 34%',
   nameAvailableWidth: 520,
+  nameMaxFontSize: 44,
+  nameMinFontSize: 34,
+  labelGap: 10,
+  dimensionFontSize: 22,
+  dimensionHorizontalPadding: 8,
+  dimensionBorderWidth: 1,
   priceColumnWidth: BOARD_CONTENT_WIDTH * 0.34,
   priceFontSize: 56,
 } as const;

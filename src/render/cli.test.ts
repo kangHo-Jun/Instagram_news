@@ -3,6 +3,17 @@ import {getRenderMediaOptions, runRender} from './cli';
 
 const rows = () => Array.from({length: 9}, (_, index) => [`제품 ${index + 1}`, `${index + 1}00`]);
 
+const validDependencies = () => ({
+  now: () => new Date('2026-08-17T15:30:00Z'),
+  fetchRows: async () => rows(),
+  exists: () => false,
+  makeOutputDirectory: async () => undefined,
+  render: async () => undefined,
+  probe: async () => ({video: {codec: 'h264' as const, width: 1080, height: 1350, fps: 30}, audioCount: 0, duration: 9}),
+  publish: async () => undefined,
+  remove: async () => undefined,
+});
+
 it('mutes the production Remotion render to prevent an audio stream', () => {
   expect(getRenderMediaOptions({
     displayDate: '2026.08.18',
@@ -63,6 +74,21 @@ it('rejects an overflowing formatted price before creating output or rendering',
     publish: async () => undefined,
     remove: async () => undefined,
   })).rejects.toThrow('3행 가격이 표시 영역에 맞지 않습니다: 1,000,000원');
+
+  expect(makeOutputDirectory).not.toHaveBeenCalled();
+  expect(render).not.toHaveBeenCalled();
+});
+
+it('rejects an overflowing one-line label before creating output', async () => {
+  const makeOutputDirectory = vi.fn(async () => undefined);
+  const render = vi.fn(async () => undefined);
+
+  await expect(runRender({
+    ...validDependencies(),
+    fetchRows: async () => [[`${'가'.repeat(80)} 30*30*3600`, '100'], ...rows().slice(1)],
+    makeOutputDirectory,
+    render,
+  })).rejects.toThrow('1행 제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.');
 
   expect(makeOutputDirectory).not.toHaveBeenCalled();
   expect(render).not.toHaveBeenCalled();

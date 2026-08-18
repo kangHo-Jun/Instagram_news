@@ -1,4 +1,5 @@
 import {formatWon, type PriceItem} from '../domain/price-snapshot';
+import {parseProductLabel} from '../domain/product-label';
 import {PRICE_ROW_LAYOUT} from './constants';
 
 const emWidth = (character: string) => {
@@ -9,18 +10,31 @@ const emWidth = (character: string) => {
 
 const nameWidthInEm = (name: string) => [...name].reduce((sum, char) => sum + emWidth(char), 0);
 
-export const getNameFontSize = (name: string): number => {
-  const required = nameWidthInEm(name);
-  for (let size = 44; size >= 34; size -= 1) {
-    if (required <= (PRICE_ROW_LAYOUT.nameAvailableWidth / size) * 2) return size;
+const textWidth = (text: string, fontSize: number): number => nameWidthInEm(text) * fontSize;
+
+const dimensionWidth = (dimension: string | undefined): number => dimension === undefined ? 0 :
+  textWidth(dimension, PRICE_ROW_LAYOUT.dimensionFontSize) +
+  PRICE_ROW_LAYOUT.dimensionHorizontalPadding * 2 +
+  PRICE_ROW_LAYOUT.dimensionBorderWidth * 2 +
+  PRICE_ROW_LAYOUT.labelGap;
+
+export const getProductNameFontSize = (name: string): number => {
+  const label = parseProductLabel(name);
+  const fixedWidth = dimensionWidth(label.dimension);
+  for (let size = PRICE_ROW_LAYOUT.nameMaxFontSize; size >= PRICE_ROW_LAYOUT.nameMinFontSize; size -= 1) {
+    if (textWidth(label.productName, size) + fixedWidth <= PRICE_ROW_LAYOUT.nameAvailableWidth) return size;
   }
-  throw new Error(`제품명이 너무 깁니다: ${name}`);
+  throw new Error('제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.');
 };
 
-export const assertNamesFit = (items: readonly PriceItem[]): void => {
-  for (const item of items) {
-    getNameFontSize(item.name);
-  }
+export const assertProductLabelsFit = (items: readonly PriceItem[]): void => {
+  items.forEach((item, index) => {
+    try {
+      getProductNameFontSize(item.name);
+    } catch {
+      throw new Error(`${index + 1}행 제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.`);
+    }
+  });
 };
 
 const priceWidthInEm = (price: string): number => [...price].reduce((sum, character) => {

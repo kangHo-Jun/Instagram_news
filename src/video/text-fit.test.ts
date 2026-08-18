@@ -1,28 +1,22 @@
 import {expect, it} from 'vitest';
-import {assertNamesFit, assertPricesFit, getNameFontSize} from './text-fit';
+import {assertProductLabelsFit, assertPricesFit, getProductNameFontSize} from './text-fit';
 
-it('accepts the longest current sheet name', () => {
-  expect(() => assertNamesFit([{name: '* 8.5T 4*8 동남아산 (고급)', price: 111}])).not.toThrow();
-  expect(getNameFontSize('* 8.5T 4*8 동남아산 (고급)')).toBeGreaterThanOrEqual(34);
+it('keeps the capsule fixed while shrinking a fitting product name', () => {
+  const name = '방부목구조재긴 30*30*3600';
+  expect(() => assertProductLabelsFit([{name, price: 100}])).not.toThrow();
+  expect(getProductNameFontSize(name)).toBeGreaterThanOrEqual(34);
 });
 
-it('rejects a name that cannot fit two lines at 34px', () => {
-  expect(() => assertNamesFit([{name: '가'.repeat(80), price: 100}])).toThrow('제품명이 너무 깁니다');
+it('rejects an overlong label with its row number', () => {
+  expect(() => assertProductLabelsFit([
+    {name: '정상 제품 30*30*3600', price: 100},
+    {name: `${'가'.repeat(80)} 30*30*3600`, price: 200},
+  ])).toThrow('2행 제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.');
 });
 
-it('rejects a wide Latin name that exceeds two lines at 34px', () => {
-  expect(() => assertNamesFit([{name: 'W'.repeat(40), price: 100}])).toThrow('제품명이 너무 깁니다');
-});
-
-it('rejects mixed Hangul and wide Latin text that exceeds two lines at 34px', () => {
-  expect(() => assertNamesFit([{name: `${'가'.repeat(15)}${'W'.repeat(20)}`, price: 100}])).toThrow('제품명이 너무 깁니다');
-});
-
-it('accepts unbroken and mixed names at the conservative two-line limit', () => {
-  expect(() => assertNamesFit([
-    {name: 'W'.repeat(30), price: 100},
-    {name: `${'가'.repeat(15)}${'W'.repeat(15)}`, price: 200},
-  ])).not.toThrow();
+it('applies the same one-line rule without a dimension', () => {
+  expect(() => assertProductLabelsFit([{name: 'W'.repeat(80), price: 100}]))
+    .toThrow('1행 제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.');
 });
 
 it('accepts the largest formatted price that fits the fixed price column', () => {
