@@ -12,6 +12,18 @@ describe('parsePriceSnapshot', () => {
     expect(result.items[0]).toEqual({name: '제품 1', price: 100000});
   });
 
+  it('accepts a blank tenth row as trailing input', () => {
+    const rows = [...validRows, ['', '']];
+    const result = parsePriceSnapshot(rows);
+    expect(result.items).toHaveLength(9);
+  });
+
+  it('rejects prices beyond the safe integer range', () => {
+    const rows = validRows.map((row) => [...row]);
+    rows[0]![1] = '9,007,199,254,740,992';
+    expect(() => parsePriceSnapshot(rows)).toThrow('가격이 너무 큽니다.');
+  });
+
   it.each([
     ['blank name', [[' ', '100'], ...validRows.slice(1)]],
     ['zero', [['제품 1', '0'], ...validRows.slice(1)]],

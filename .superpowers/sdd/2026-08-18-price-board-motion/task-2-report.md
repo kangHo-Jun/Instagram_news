@@ -63,3 +63,35 @@ Tests  11 passed (11)
 ## Concerns
 
 None identified for the Task 2 scope.
+
+## Fix Round 1
+
+### Changed behavior/tests
+
+- Added a focused regression test proving prices above `Number.MAX_SAFE_INTEGER` are rejected with the unsafe-price error.
+- Added a focused regression test proving one blank trailing tenth row is accepted while the returned snapshot still contains exactly nine items.
+- No production behavior was weakened or changed; both cases exercise the existing domain boundary behavior.
+
+### Verification
+
+Command:
+
+```text
+npm test -- src/domain/price-snapshot.test.ts
+```
+
+Exact output:
+
+```text
+> test
+> vitest run src/domain/price-snapshot.test.ts
+
+
+ RUN  v4.1.10 /Users/zart/Projects/Instagram_news/.worktrees/price-board-motion
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  14:17:44
+   Duration  152ms (transform 30ms, setup 0ms, import 40ms, tests 16ms)
+```
