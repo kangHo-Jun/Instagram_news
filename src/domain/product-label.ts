@@ -1,6 +1,6 @@
 export type ProductLabel = Readonly<{productName: string; dimension?: string}>;
 
-const DIMENSION_SUFFIX = /^(.*?)\s+(\d+)\*(\d+)\*(\d+)$/u;
+const DIMENSION_SUFFIX = /^(.*?)\s+(\d+T?)\s*[*x×]\s*(\d+)\s*[*x×]\s*(\d+)$/u;
 
 export const parseProductLabel = (name: string): ProductLabel => {
   const match = DIMENSION_SUFFIX.exec(name);

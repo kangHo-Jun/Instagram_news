@@ -20,4 +20,4 @@ The renderer never overwrites an existing same-day MP4. Fix the input or move th
 
 ## Product dimensions
 
-Put an optional dimension at the end of a product name as `30*30*3600` with no spaces around `*`. The video displays it as a smaller `30×30×3600` capsule on the same line. If the product name and capsule cannot fit safely, rendering stops instead of wrapping or truncating the label.
+Put an optional three-part dimension at the end of a product name, such as `30*30*3600`, `30x30x3600`, or `30T x 900 x 1800`. Separators may be `*`, `x`, or `×`, with optional spaces; the first part may have an uppercase `T` suffix. The video displays it as a smaller compact `30T×900×1800` capsule on the same line. If the product name and capsule cannot fit safely, rendering stops instead of wrapping or truncating the label.
