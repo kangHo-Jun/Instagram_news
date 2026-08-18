@@ -1,7 +1,18 @@
 import {expect, it, vi} from 'vitest';
-import {runRender} from './cli';
+import {getRenderMediaOptions, runRender} from './cli';
 
 const rows = () => Array.from({length: 9}, (_, index) => [`제품 ${index + 1}`, `${index + 1}00`]);
+
+it('mutes the production Remotion render to prevent an audio stream', () => {
+  expect(getRenderMediaOptions({
+    displayDate: '2026.08.18',
+    items: [{name: '제품 1', price: 100}],
+  }, 'output/.temporary.mp4')).toMatchObject({
+    codec: 'h264',
+    muted: true,
+    outputLocation: 'output/.temporary.mp4',
+  });
+});
 
 it('publishes the temporary output only after media validation', async () => {
   const events: string[] = [];

@@ -47,6 +47,13 @@ export const runRender = async (dependencies: RenderDependencies): Promise<strin
 
 const execFileAsync = promisify(execFile);
 
+export const getRenderMediaOptions = (inputProps: PriceBoardProps, outputPath: string) => ({
+  inputProps,
+  codec: 'h264' as const,
+  muted: true,
+  outputLocation: outputPath,
+});
+
 const renderPriceBoard = async (inputProps: PriceBoardProps, outputPath: string): Promise<void> => {
   const entryPoint = fileURLToPath(new URL('../index.ts', import.meta.url));
   const serveUrl = await bundle({entryPoint});
@@ -54,9 +61,7 @@ const renderPriceBoard = async (inputProps: PriceBoardProps, outputPath: string)
   await renderMedia({
     composition,
     serveUrl,
-    inputProps,
-    codec: 'h264',
-    outputLocation: outputPath,
+    ...getRenderMediaOptions(inputProps, outputPath),
   });
 };
 
