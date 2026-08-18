@@ -9,3 +9,11 @@ it('accepts the longest current sheet name', () => {
 it('rejects a name that cannot fit two lines at 34px', () => {
   expect(() => assertNamesFit([{name: '가'.repeat(80), price: 100}])).toThrow('제품명이 너무 깁니다');
 });
+
+it('rejects a wide Latin name that exceeds two lines at 34px', () => {
+  expect(() => assertNamesFit([{name: 'W'.repeat(40), price: 100}])).toThrow('제품명이 너무 깁니다');
+});
+
+it('rejects mixed Hangul and wide Latin text that exceeds two lines at 34px', () => {
+  expect(() => assertNamesFit([{name: `${'가'.repeat(15)}${'W'.repeat(20)}`, price: 100}])).toThrow('제품명이 너무 깁니다');
+});

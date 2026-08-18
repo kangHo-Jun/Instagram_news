@@ -3,7 +3,7 @@ import type {PriceItem} from '../domain/price-snapshot';
 const emWidth = (character: string) => {
   if (/\s/u.test(character)) return 0.33;
   if (/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\uFF01-\uFF60\uFFE0-\uFFE6]/u.test(character)) return 1;
-  return 0.58;
+  return 1;
 };
 
 const nameWidthInEm = (name: string) => [...name].reduce((sum, char) => sum + emWidth(char), 0);
