@@ -45,6 +45,11 @@ it.each([' ', '.', '*', '(', ')'])('keeps the live-name narrow glyph %s within a
   expect(() => assertProductLabelsFit([{name: `가${glyph.repeat(11)}끝`, price: 100}])).not.toThrow();
 });
 
+it('rejects repeated asterisks at the measured Inter width boundary', () => {
+  expect(() => assertProductLabelsFit([{name: `${'가'.repeat(10)}${'*'.repeat(10)}`, price: 100}]))
+    .toThrow('1행 제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.');
+});
+
 it.each(['%', '@', '#', '&'])('rejects wide symbol %s at the one-line boundary', (glyph) => {
   expect(() => assertProductLabelsFit([{name: glyph.repeat(16), price: 100}]))
     .toThrow('1행 제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.');

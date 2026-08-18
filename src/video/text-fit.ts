@@ -2,10 +2,13 @@ import {formatWon, type PriceItem} from '../domain/price-snapshot';
 import {parseProductLabel} from '../domain/product-label';
 import {PRICE_ROW_LAYOUT} from './constants';
 
+// Inter Variable weight 500 measures 1066/2048 = 0.5205em; round up to avoid underestimating.
+const ASTERISK_BODY_EM_WIDTH = 0.53;
+
 const NARROW_BODY_GLYPH_WIDTHS: Readonly<Record<string, number>> = {
   ' ': 0.33,
   '.': 0.5,
-  '*': 0.5,
+  '*': ASTERISK_BODY_EM_WIDTH,
   '(': 0.5,
   ')': 0.5,
 };
