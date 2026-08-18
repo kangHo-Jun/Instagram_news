@@ -1,3 +1,6 @@
 .worktrees/
 .superpowers/
+node_modules/
+output/
 .DS_Store
+*.tmp.mp4
