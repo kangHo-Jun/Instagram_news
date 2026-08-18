@@ -2,18 +2,25 @@ import {formatWon, type PriceItem} from '../domain/price-snapshot';
 import {parseProductLabel} from '../domain/product-label';
 import {PRICE_ROW_LAYOUT} from './constants';
 
-const emWidth = (character: string) => {
+const bodyEmWidth = (character: string) => {
   if (/\s/u.test(character)) return 0.33;
   if (/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\uFF01-\uFF60\uFFE0-\uFFE6]/u.test(character)) return 1;
+  if (/[MWmw]/u.test(character)) return 1;
+  if (/[A-Za-z0-9]/u.test(character)) return 0.65;
+  if (/[\p{P}\p{S}]/u.test(character)) return 0.5;
   return 1;
 };
 
-const nameWidthInEm = (name: string) => [...name].reduce((sum, char) => sum + emWidth(char), 0);
+const nameWidthInEm = (name: string) => [...name].reduce((sum, char) => sum + bodyEmWidth(char), 0);
 
 const textWidth = (text: string, fontSize: number): number => nameWidthInEm(text) * fontSize;
 
+const MONOSPACE_EM_WIDTH = 0.61;
+
+const monospaceTextWidth = (text: string, fontSize: number): number => [...text].length * MONOSPACE_EM_WIDTH * fontSize;
+
 const dimensionWidth = (dimension: string | undefined): number => dimension === undefined ? 0 :
-  textWidth(dimension, PRICE_ROW_LAYOUT.dimensionFontSize) +
+  monospaceTextWidth(dimension, PRICE_ROW_LAYOUT.dimensionFontSize) +
   PRICE_ROW_LAYOUT.dimensionHorizontalPadding * 2 +
   PRICE_ROW_LAYOUT.dimensionBorderWidth * 2 +
   PRICE_ROW_LAYOUT.labelGap;
