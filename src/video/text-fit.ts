@@ -2,12 +2,20 @@ import {formatWon, type PriceItem} from '../domain/price-snapshot';
 import {parseProductLabel} from '../domain/product-label';
 import {PRICE_ROW_LAYOUT} from './constants';
 
+const NARROW_BODY_GLYPH_WIDTHS: Readonly<Record<string, number>> = {
+  ' ': 0.33,
+  '.': 0.5,
+  '*': 0.5,
+  '(': 0.5,
+  ')': 0.5,
+};
+
 const bodyEmWidth = (character: string) => {
-  if (/\s/u.test(character)) return 0.33;
+  const narrowWidth = NARROW_BODY_GLYPH_WIDTHS[character];
+  if (narrowWidth !== undefined) return narrowWidth;
   if (/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\uFF01-\uFF60\uFFE0-\uFFE6]/u.test(character)) return 1;
   if (/[MWmw]/u.test(character)) return 1;
   if (/[A-Za-z0-9]/u.test(character)) return 0.65;
-  if (/[\p{P}\p{S}]/u.test(character)) return 0.5;
   return 1;
 };
 

@@ -41,6 +41,15 @@ it('treats ordinary Latin glyphs as narrower than wide M glyphs at the fit bound
     .toThrow('1행 제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.');
 });
 
+it.each([' ', '.', '*', '(', ')'])('keeps the live-name narrow glyph %s within a safe fit estimate', (glyph) => {
+  expect(() => assertProductLabelsFit([{name: `가${glyph.repeat(11)}끝`, price: 100}])).not.toThrow();
+});
+
+it.each(['%', '@', '#', '&'])('rejects wide symbol %s at the one-line boundary', (glyph) => {
+  expect(() => assertProductLabelsFit([{name: glyph.repeat(16), price: 100}]))
+    .toThrow('1행 제품명과 치수가 한 줄 표시 영역에 맞지 않습니다.');
+});
+
 it('accepts the largest formatted price that fits the fixed price column', () => {
   expect(() => assertPricesFit([{name: '제품 1', price: 999999}])).not.toThrow();
 });
