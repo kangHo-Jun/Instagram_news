@@ -8,7 +8,7 @@ import {promisify} from 'node:util';
 import {fetchSheetRows} from '../data/sheet-data';
 import {parsePriceSnapshot} from '../domain/price-snapshot';
 import {getKoreaDate} from '../time/korea-date';
-import {assertNamesFit} from '../video/text-fit';
+import {assertNamesFit, assertPricesFit} from '../video/text-fit';
 import type {PriceBoardProps} from '../video/PriceBoard';
 import {assertMediaContract, parseFfprobe} from './media-info';
 import type {MediaInfo} from './media-info';
@@ -29,6 +29,7 @@ export const runRender = async (dependencies: RenderDependencies): Promise<strin
   const rows = await dependencies.fetchRows();
   const snapshot = parsePriceSnapshot(rows);
   assertNamesFit(snapshot.items);
+  assertPricesFit(snapshot.items);
   const dates = getKoreaDate(dependencies.now());
   const paths = getOutputPaths(dates.fileDate, dependencies.exists);
   await dependencies.makeOutputDirectory();

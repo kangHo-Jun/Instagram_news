@@ -24,6 +24,15 @@ describe('parsePriceSnapshot', () => {
     expect(() => parsePriceSnapshot(rows)).toThrow('가격이 너무 큽니다.');
   });
 
+  it.each([',1000', '1000,', '1,,000', '10,00', '1,00,000', '12,34,567', '123,4567'])(
+    'rejects malformed thousands grouping in row 1: %s',
+    (price) => {
+      const rows = validRows.map((row) => [...row]);
+      rows[0]![1] = price;
+      expect(() => parsePriceSnapshot(rows)).toThrow(`1행 가격은 양의 원 단위 정수여야 합니다: ${price}`);
+    },
+  );
+
   it.each([
     ['blank name', [[' ', '100'], ...validRows.slice(1)]],
     ['zero', [['제품 1', '0'], ...validRows.slice(1)]],

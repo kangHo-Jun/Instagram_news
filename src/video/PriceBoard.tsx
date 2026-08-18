@@ -1,6 +1,6 @@
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import type {PriceItem} from '../domain/price-snapshot';
-import {COLORS, FONT_FAMILIES} from './constants';
+import {BOARD_LAYOUT, COLORS, FONT_FAMILIES} from './constants';
 import {PriceRow} from './PriceRow';
 
 export type PriceBoardProps = Readonly<{
@@ -9,8 +9,14 @@ export type PriceBoardProps = Readonly<{
 }>;
 
 export const PriceBoardView = ({displayDate, items, frame}: PriceBoardProps & {frame: number}) => (
-  <AbsoluteFill style={{background: COLORS.canvas, padding: 48, color: COLORS.ink}}>
-    <main style={{height: '100%', borderRadius: 24, background: COLORS.board, padding: 48, overflow: 'hidden'}}>
+  <AbsoluteFill style={{background: COLORS.canvas, padding: BOARD_LAYOUT.outerPadding, color: COLORS.ink}}>
+    <main style={{
+      height: '100%',
+      borderRadius: BOARD_LAYOUT.cornerRadius,
+      background: COLORS.board,
+      padding: BOARD_LAYOUT.innerPadding,
+      overflow: 'hidden',
+    }}>
       <header style={{fontFamily: FONT_FAMILIES.caption, fontSize: 22, letterSpacing: 1.2, height: 94}}>
         PRICE SNAPSHOT · {displayDate}
       </header>

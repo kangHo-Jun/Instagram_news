@@ -44,6 +44,30 @@ it('publishes the temporary output only after media validation', async () => {
   expect(events[2]).toContain(':output/price-card-2026-08-18.mp4');
 });
 
+it('rejects an overflowing formatted price before creating output or rendering', async () => {
+  const makeOutputDirectory = vi.fn(async () => undefined);
+  const render = vi.fn(async () => undefined);
+
+  await expect(runRender({
+    now: () => new Date('2026-08-17T15:30:00Z'),
+    fetchRows: async () => [
+      ['제품 1', '100'],
+      ['제품 2', '200'],
+      ['제품 3', '1,000,000'],
+      ...rows().slice(3),
+    ],
+    exists: () => false,
+    makeOutputDirectory,
+    render,
+    probe: async () => ({video: {codec: 'h264', width: 1080, height: 1350, fps: 30}, audioCount: 0, duration: 9}),
+    publish: async () => undefined,
+    remove: async () => undefined,
+  })).rejects.toThrow('3행 가격이 표시 영역에 맞지 않습니다: 1,000,000원');
+
+  expect(makeOutputDirectory).not.toHaveBeenCalled();
+  expect(render).not.toHaveBeenCalled();
+});
+
 it('preserves the rendering error while best-effort removing only its temporary output', async () => {
   const renderFailure = new Error('renderer unavailable');
   const remove = vi.fn(async () => {

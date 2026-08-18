@@ -2,10 +2,11 @@ export type PriceItem = Readonly<{name: string; price: number}>;
 export type PriceSnapshot = Readonly<{items: readonly PriceItem[]}>;
 
 const parseWon = (value: string, rowNumber: number): number => {
-  const normalized = value.trim().replaceAll(',', '');
-  if (!/^[1-9]\d*$/.test(normalized)) {
+  const input = value.trim();
+  if (!/^(?:[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(input)) {
     throw new Error(`${rowNumber}행 가격은 양의 원 단위 정수여야 합니다: ${value}`);
   }
+  const normalized = input.replaceAll(',', '');
   const price = Number(normalized);
   if (!Number.isSafeInteger(price)) throw new Error(`${rowNumber}행 가격이 너무 큽니다.`);
   return price;

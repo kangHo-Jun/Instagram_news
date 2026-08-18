@@ -1,6 +1,6 @@
 import type {CSSProperties} from 'react';
 import {formatWon, type PriceItem} from '../domain/price-snapshot';
-import {FONT_FAMILIES} from './constants';
+import {FONT_FAMILIES, PRICE_ROW_LAYOUT} from './constants';
 import {getRowMotion} from './timing';
 import {getNameFontSize} from './text-fit';
 
@@ -15,7 +15,7 @@ export const PriceRow = ({item, index, frame}: PriceRowProps) => {
   const rowStyle: CSSProperties = {
     position: 'relative',
     display: 'grid',
-    gridTemplateColumns: '66% 34%',
+    gridTemplateColumns: PRICE_ROW_LAYOUT.gridTemplateColumns,
     alignItems: 'center',
     minHeight: 116,
     opacity: motion.opacity,
@@ -34,12 +34,19 @@ export const PriceRow = ({item, index, frame}: PriceRowProps) => {
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
+          overflowWrap: 'anywhere',
+          overflow: 'hidden',
         }}
       >
         {item.name}
       </div>
       <div style={{overflow: 'hidden', textAlign: 'right'}}>
-        <div style={{fontSize: 56, fontWeight: 700, transform: `translateY(${(1 - motion.reveal) * 60}px)`}}>
+        <div style={{
+          fontSize: PRICE_ROW_LAYOUT.priceFontSize,
+          fontWeight: 700,
+          whiteSpace: 'nowrap',
+          transform: `translateY(${(1 - motion.reveal) * 60}px)`,
+        }}>
           {formatWon(item.price)}
         </div>
       </div>
