@@ -45,6 +45,15 @@ describe('parsePriceSnapshot', () => {
   ])('rejects %s', (_label, rows) => {
     expect(() => parsePriceSnapshot(rows)).toThrow();
   });
+
+  it.each(['30*900*1800', '30x900x1800', '30×900×1800', '30 * 900 * 1800', '30T x 900 x 1800'])(
+    'rejects a dimension-only row as an empty product name: %s',
+    (name) => {
+      const rows = validRows.map((row) => [...row]);
+      rows[1]![0] = name;
+      expect(() => parsePriceSnapshot(rows)).toThrow('2행 제품명이 비어 있습니다.');
+    },
+  );
 });
 
 it('formats won without changing the value', () => {

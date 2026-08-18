@@ -1,3 +1,5 @@
+import {parseProductLabel} from './product-label';
+
 export type PriceItem = Readonly<{name: string; price: number}>;
 export type PriceSnapshot = Readonly<{items: readonly PriceItem[]}>;
 
@@ -21,6 +23,9 @@ export const parsePriceSnapshot = (rows: readonly string[][]): PriceSnapshot => 
   const items = source.map((row, index) => {
     const name = (row[0] ?? '').trim();
     if (!name) throw new Error(`${index + 1}행 제품명이 비어 있습니다.`);
+    if (!parseProductLabel(name).productName) {
+      throw new Error(`${index + 1}행 제품명이 비어 있습니다.`);
+    }
     return {name, price: parseWon(row[1] ?? '', index + 1)};
   });
   const names = new Set(items.map(({name}) => name));

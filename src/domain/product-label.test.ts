@@ -17,6 +17,16 @@ describe('parseProductLabel', () => {
   });
 
   it.each([
+    ['30*900*1800', '30×900×1800'],
+    ['30x900x1800', '30×900×1800'],
+    ['30×900×1800', '30×900×1800'],
+    ['30 * 900 * 1800', '30×900×1800'],
+    ['30T x 900 x 1800', '30T×900×1800'],
+  ])('recognizes a supported dimension independently of a product prefix: %s', (name, dimension) => {
+    expect(parseProductLabel(name)).toEqual({productName: '', dimension});
+  });
+
+  it.each([
     '* 8.5T 4*8 동남아산 (고급)',
     '제품 30*30',
     '제품 A*30*3600',

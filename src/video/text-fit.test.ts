@@ -23,6 +23,14 @@ it('keeps the capsule fixed while shrinking a fitting product name', () => {
   expect(getProductNameFontSize(name)).toBeGreaterThanOrEqual(34);
 });
 
+it('selects the exact reduced font size at the measured Inter O boundary', () => {
+  expect(getProductNameFontSize(`${'O'.repeat(11)} 30*30*3600`)).toBe(42);
+});
+
+it.each(['W', 'Æ', 'Œ'])('accounts for widest bundled Inter glyph %s above one em', (glyph) => {
+  expect(getProductNameFontSize(glyph.repeat(12))).toBe(42);
+});
+
 it('rejects an overlong Hangul label with its row number', () => {
   expect(() => assertProductLabelsFit([
     {name: '정상 제품 30*30*3600', price: 100},

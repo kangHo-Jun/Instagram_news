@@ -16,7 +16,7 @@ describe('PriceBoard', () => {
     }
   });
 
-  it('renders a dimension as a single-line mono capsule', () => {
+  it('renders a dimension as a scoped, fixed-size, nonshrinking capsule beside a nonshrinking product', () => {
     const html = renderToStaticMarkup(<PriceBoardView
       displayDate="2026.08.18"
       items={[{name: '방부목 구조재 30*30*3600', price: 999999}]}
@@ -26,19 +26,34 @@ describe('PriceBoard', () => {
     expect(html).toContain('방부목 구조재');
     expect(html).toContain('30×30×3600');
     expect(html).not.toContain('30*30*3600');
-    expect(html).toMatch(/font-family:JetBrains Mono/);
-    expect(html).toMatch(/border:[^;]*solid/);
-    expect(html).toMatch(/border-radius:9999px/);
-    expect(html).toMatch(/white-space:nowrap/);
+    expect(html).toMatch(
+      /<span style="[^"]*font-weight:500;white-space:nowrap;flex:0 0 auto[^"]*">방부목 구조재<\/span>/,
+    );
+    expect(html).toMatch(
+      /<span style="flex:0 0 auto;[^"]*border:1px solid #000000;border-radius:9999px;font-family:JetBrains Mono;font-size:22px;font-weight:500;line-height:1;white-space:nowrap">30×30×3600<\/span>/,
+    );
+    expect(html).not.toMatch(
+      /<div style="display:flex;align-items:center;min-width:0;padding-right:24px;white-space:nowrap;overflow:hidden">/,
+    );
   });
 
-  it('keeps an accepted formatted price on one line in the fixed price column', () => {
-    const html = renderToStaticMarkup(<PriceBoardView
+  it('keeps the price right-aligned and translates it behind the reveal mask', () => {
+    const hiddenHtml = renderToStaticMarkup(<PriceBoardView
+      displayDate="2026.08.18"
+      items={[{name: '제품 1', price: 999999}]}
+      frame={0}
+    />);
+    const revealedHtml = renderToStaticMarkup(<PriceBoardView
       displayDate="2026.08.18"
       items={[{name: '제품 1', price: 999999}]}
       frame={269}
     />);
 
-    expect(html).toMatch(/style="[^"]*font-size:56px[^"]*white-space:nowrap[^"]*">999,999원<\/div>/);
+    expect(hiddenHtml).toContain(
+      '<div style="overflow:hidden;text-align:right"><div style="font-size:56px;font-weight:700;white-space:nowrap;transform:translateY(60px)">999,999원</div></div>',
+    );
+    expect(revealedHtml).toContain(
+      '<div style="overflow:hidden;text-align:right"><div style="font-size:56px;font-weight:700;white-space:nowrap;transform:translateY(0px)">999,999원</div></div>',
+    );
   });
 });

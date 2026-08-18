@@ -94,6 +94,26 @@ it('rejects an overflowing one-line label before creating output', async () => {
   expect(render).not.toHaveBeenCalled();
 });
 
+it.each(['30*900*1800', '30x900x1800', '30×900×1800', '30 * 900 * 1800', '30T x 900 x 1800'])(
+  'rejects a dimension-only row before creating output: %s',
+  async (name) => {
+    const makeOutputDirectory = vi.fn(async () => undefined);
+    const render = vi.fn(async () => undefined);
+    const sourceRows = rows();
+    sourceRows[1] = [name, '200'];
+
+    await expect(runRender({
+      ...validDependencies(),
+      fetchRows: async () => sourceRows,
+      makeOutputDirectory,
+      render,
+    })).rejects.toThrow('2행 제품명이 비어 있습니다.');
+
+    expect(makeOutputDirectory).not.toHaveBeenCalled();
+    expect(render).not.toHaveBeenCalled();
+  },
+);
+
 it('preserves the rendering error while best-effort removing only its temporary output', async () => {
   const renderFailure = new Error('renderer unavailable');
   const remove = vi.fn(async () => {

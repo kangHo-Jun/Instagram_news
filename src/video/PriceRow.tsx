@@ -33,13 +33,13 @@ export const PriceRow = ({item, index, frame}: PriceRowProps) => {
         minWidth: 0,
         paddingRight: 24,
         whiteSpace: 'nowrap',
-        overflow: 'hidden',
       }}>
         <span style={{
           fontSize: getProductNameFontSize(item.name),
           lineHeight: 1,
           fontWeight: 500,
           whiteSpace: 'nowrap',
+          flex: '0 0 auto',
         }}>
           {label.productName}
         </span>
